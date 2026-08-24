@@ -1,0 +1,17 @@
+version: 1
+system:
+  name: fixture-fail-planned
+  summary: High threat whose only response is planned. That is not a merge gate.
+components:
+  - id: bff
+threats:
+  - id: T-FAIL-002
+    title: Token in logs
+    stride: information-disclosure
+    severity: high
+    target: bff
+    description: Authorization header written to stdout.
+    mitigations:
+      - id: M-FAIL-002
+        status: planned
+        summary: We will redact later.

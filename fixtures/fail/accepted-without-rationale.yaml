@@ -1,0 +1,17 @@
+version: 1
+system:
+  name: fixture-fail-accepted
+  summary: Accepted high threat with no rationale is theatre.
+components:
+  - id: bff
+threats:
+  - id: T-FAIL-003
+    title: No rate limit
+    stride: denial-of-service
+    severity: high
+    target: bff
+    description: The process has no token bucket.
+    mitigations:
+      - id: M-FAIL-003
+        status: accepted
+        summary: We know.

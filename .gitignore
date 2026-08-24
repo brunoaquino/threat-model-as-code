@@ -1,0 +1,13 @@
+.DS_Store
+.tools/
+.idea/
+.vscode/
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/

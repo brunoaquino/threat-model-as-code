@@ -1,0 +1,18 @@
+version: 1
+system:
+  name: fixture-fail-path
+  summary: Implemented evidence that points at a file that does not exist.
+components:
+  - id: bff
+threats:
+  - id: T-FAIL-005
+    title: Account swap
+    stride: tampering
+    severity: high
+    target: bff
+    description: Body account_id is trusted over the token subject.
+    mitigations:
+      - id: M-FAIL-005
+        status: implemented
+        summary: Subject is bound to account_id.
+        evidence: does/not/exist.py

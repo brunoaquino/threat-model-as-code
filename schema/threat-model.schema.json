@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/brunoaquino/threat-model-as-code/schema/threat-model.schema.json",
+  "title": "STRIDE threat model",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "system", "threats"],
+  "properties": {
+    "version": { "const": 1 },
+    "system": {
+      "type": "object",
+      "required": ["name", "summary"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "path": { "type": "string" }
+        }
+      }
+    },
+    "threats": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/threat" }
+    }
+  },
+  "$defs": {
+    "threat": {
+      "type": "object",
+      "required": ["id", "title", "stride", "severity", "target", "description", "mitigations"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "stride": {
+          "enum": [
+            "spoofing",
+            "tampering",
+            "repudiation",
+            "information-disclosure",
+            "denial-of-service",
+            "elevation-of-privilege"
+          ]
+        },
+        "severity": { "enum": ["low", "medium", "high"] },
+        "target": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "mitigations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/mitigation" }
+        }
+      }
+    },
+    "mitigation": {
+      "type": "object",
+      "required": ["id", "status", "summary"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["implemented", "accepted", "planned"] },
+        "summary": { "type": "string", "minLength": 1 },
+        "evidence": { "type": "string" },
+        "rationale": { "type": "string" }
+      }
+    }
+  }
+}

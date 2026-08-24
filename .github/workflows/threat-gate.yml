@@ -1,0 +1,63 @@
+name: threat-gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest and PyYAML
+        run: pip install pytest pyyaml
+      - name: pytest
+        run: ./scripts/check-threats.sh unit
+
+  pass-fixtures:
+    name: Pass fixtures stay green
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: pip install pyyaml
+      - name: High threats with a named response must pass
+        run: ./scripts/check-threats.sh pass
+
+  fail-fixtures:
+    name: Fail fixtures stay red
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: pip install pyyaml
+      - name: High threats without a response must be denied
+        run: ./scripts/check-threats.sh fail
+
+  catalog:
+    name: Live catalog stays green
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: pip install pyyaml
+      - name: sample-bff catalog must have a response on every high
+        run: ./scripts/check-threats.sh catalog

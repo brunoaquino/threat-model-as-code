@@ -1,0 +1,14 @@
+version: 1
+system:
+  name: fixture-fail-empty
+  summary: High spoofing threat with an empty mitigations list.
+components:
+  - id: bff
+threats:
+  - id: T-FAIL-001
+    title: Missing token
+    stride: spoofing
+    severity: high
+    target: bff
+    description: Composite is reachable without a token.
+    mitigations: []

@@ -1,0 +1,114 @@
+version: 1
+system:
+  name: sample-bff
+  summary: >
+    Lab BFF that composes account and billing stubs. The STRIDE catalog
+    lives in this repository next to the handler. A green gate means
+    every high threat has a named response. It does not mean the
+    service is secure.
+components:
+  - id: bff
+    path: src/sample_bff/app.py
+  - id: auth
+    path: src/sample_bff/auth.py
+  - id: compose
+    path: src/sample_bff/compose.py
+threats:
+  - id: T-001
+    title: Forged or missing bearer token
+    stride: spoofing
+    severity: high
+    target: bff
+    description: >
+      The composite route is reachable without proving who the caller
+      is. A missing Authorization header, a non-Bearer scheme, or an
+      unknown token must not become a successful compose.
+    mitigations:
+      - id: M-001
+        status: implemented
+        summary: Missing, malformed, or unknown Bearer token returns 401.
+        evidence: src/sample_bff/auth.py
+  - id: T-002
+    title: Caller swaps account_id after authenticating
+    stride: tampering
+    severity: high
+    target: compose
+    description: >
+      A valid token for acct-alice with body account_id=acct-bob would
+      read another customer's composite if the handler trusted the
+      body more than the subject.
+    mitigations:
+      - id: M-002
+        status: implemented
+        summary: account_id must equal the token subject or the handler returns 403.
+        evidence: src/sample_bff/compose.py
+  - id: T-003
+    title: Compose happens with no audit line
+    stride: repudiation
+    severity: medium
+    target: bff
+    description: >
+      Without a request id and a subject on the log line, a later
+      dispute has no trail inside this process.
+    mitigations:
+      - id: M-003
+        status: implemented
+        summary: Handler logs request_id, subject, and status after auth.
+        evidence: src/sample_bff/app.py
+  - id: T-004
+    title: Token or email lands in the process log
+    stride: information-disclosure
+    severity: high
+    target: bff
+    description: >
+      Authorization values and mailbox strings in logs become a second
+      copy of a secret. The lab handler must not write them raw.
+    mitigations:
+      - id: M-004
+        status: implemented
+        summary: redact() strips Bearer tokens, emails, and known secrets before log.
+        evidence: src/sample_bff/redact.py
+  - id: T-005
+    title: Hung downstream holds the worker
+    stride: denial-of-service
+    severity: medium
+    target: compose
+    description: >
+      A silent account stub can pin the worker. The compose path must
+      bound wait time and fail closed.
+    mitigations:
+      - id: M-005
+        status: implemented
+        summary: compose() takes timeout_s and maps TimeoutError to 504.
+        evidence: src/sample_bff/compose.py
+  - id: T-006
+    title: Unknown path used as an admin back door
+    stride: elevation-of-privilege
+    severity: high
+    target: bff
+    description: >
+      A /admin or /debug route that is not in the catalog would raise
+      privilege above the composite contract.
+    mitigations:
+      - id: M-006
+        status: implemented
+        summary: Only GET /health and POST /v1/composite exist. Everything else is 404.
+        evidence: src/sample_bff/app.py
+  - id: T-007
+    title: No in-process rate limit
+    stride: denial-of-service
+    severity: high
+    target: bff
+    description: >
+      A client can POST /v1/composite as fast as the process accepts.
+      This lab has no token bucket in the handler.
+    mitigations:
+      - id: M-007
+        status: accepted
+        summary: Rate limit belongs at the edge, not in this process.
+        rationale: >
+          This repository models the BFF, not the perimeter. An
+          in-process limiter would hide the missing edge control and
+          still lose to a second replica. Documented here so the gap
+          is visible. Pair with waf-edge-static or an API gateway
+          when this leaves the lab.

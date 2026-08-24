@@ -1,0 +1,39 @@
+version: 1
+system:
+  name: fixture-pass
+  summary: Every high threat has an implemented or accepted response.
+components:
+  - id: bff
+threats:
+  - id: T-PASS-001
+    title: Missing token
+    stride: spoofing
+    severity: high
+    target: bff
+    description: Caller presents no Authorization header.
+    mitigations:
+      - id: M-PASS-001
+        status: implemented
+        summary: Handler returns 401.
+        evidence: token check in authenticate()
+  - id: T-PASS-002
+    title: No in-process rate limit
+    stride: denial-of-service
+    severity: high
+    target: bff
+    description: The process accepts requests as fast as the socket allows.
+    mitigations:
+      - id: M-PASS-002
+        status: accepted
+        summary: Rate limit is an edge control.
+        rationale: Lab handler. The gap is named. Not claimed as mitigated in code.
+  - id: T-PASS-003
+    title: Audit line is optional on health
+    stride: repudiation
+    severity: low
+    target: bff
+    description: GET /health is not attributed.
+    mitigations:
+      - id: M-PASS-003
+        status: planned
+        summary: Health stays anonymous. Not a high threat.

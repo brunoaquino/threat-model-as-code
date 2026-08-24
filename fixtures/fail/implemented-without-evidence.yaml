@@ -1,0 +1,17 @@
+version: 1
+system:
+  name: fixture-fail-evidence
+  summary: Implemented with no evidence is a wiki claim.
+components:
+  - id: bff
+threats:
+  - id: T-FAIL-004
+    title: Forged token
+    stride: spoofing
+    severity: high
+    target: bff
+    description: Unknown bearer token is accepted.
+    mitigations:
+      - id: M-FAIL-004
+        status: implemented
+        summary: We check tokens.
